@@ -56,10 +56,10 @@ description: Use when the user gives a short, vague, informal, or under-specifie
 ## Agent-Ready Task Brief：[任务简述]
 
 ### Goal
-（一句话说清要完成什么）
+（最终要达成什么结果。尽量短，1-2 句话。不要展开背景、原因或执行方法。）
 
 ### Background
-（已有上下文、问题背景、用户意图。仅写任务成功所必需的关键背景。）
+（为什么要做、已有上下文、用户意图背后的场景。不要重复 Goal。）
 
 ### Task Scope
 （涵盖范围 + 明确边界。包含什么、不包含什么。）
@@ -69,12 +69,11 @@ description: Use when the user gives a short, vague, informal, or under-specifie
 
 ### Assumptions
 - 假设 1（为什么这样假设）
-- 假设 2
 （所有不确定但可暂定的推断，必须显式标注。）
 
-### Open Questions
+### Open Questions（可选）
 - 不能擅自决定、需要用户确认的问题（最多 3 个）
-（信息缺失到影响任务推进时才列出，不是所有不确定都列。）
+（只有存在"不能合理假设、且会影响任务结果"的缺失信息时才输出。如果没有关键问题，直接省略此字段，不要写"当前信息足够"等占位内容。）
 
 ### Suggested Approach
 1. 建议步骤 1
@@ -93,24 +92,61 @@ description: Use when the user gives a short, vague, informal, or under-specifie
 - 是否需要用户确认后才能执行
 
 ### Final Response Format
-（任务完成后如何汇报：总结 → 修改清单 → 验证结果 → 手动步骤 → 下一步）
+（任务完成后如何汇报结果。默认骨架：）
+1. Summary — 1-3 句话说明结果或判断
+2. Deliverables — 列出本次产出内容
+3. Key Findings / Changes / Plan — 根据任务类型呈现核心内容
+4. Verification / Acceptance Check — 如何判断任务完成
+5. Open Questions / Next Steps — 只在需要时列出
+（可适配任务类型：review → Review Result / Issues / Recommendation；write → Draft / Notes / Next Steps；plan → Plan / Milestones / Risks / Next Steps。但顶层逻辑保持稳定。）
 ```
+
+## Goal vs Background 边界规则
+
+| | Goal | Background |
+|---|---|---|
+| 回答什么 | 最终要达成什么结果 | 为什么要做、已有上下文是什么 |
+| 长度 | 1-2 句话 | 2-5 句话 |
+| 包含 | 结果、产出 | 动机、场景、现状、深层需求 |
+| 不包含 | 背景、原因、执行方法、隐性期待 | 不重复 Goal 已经说过的结果 |
+
+## 字段可省略规则
+
+Universal task brief 是推荐结构，**不是强制每次都输出完整 11 个字段**。可以省略或压缩字段，但必须保留任务成功所需的信息。
+
+**必须优先保留（P0）**：
+- Goal
+- Task Scope
+- Non-goals
+- Deliverables
+- Acceptance Criteria
+- Risk / Permission Notes（当涉及风险时）
+
+**可选字段（P1）**：
+- Background — 任务自明时可省略
+- Assumptions — 所有信息确定时可省略
+- Open Questions — 没有关键缺失信息时省略，不要硬填
+- Suggested Approach — 纯分析/审查任务可省略
+- Final Response Format — 简单任务可省略
+
+**仅在用户要求时（P2）**：
+- 完整 11 字段输出
 
 ## 字段使用指南
 
-| 字段 | 何时必须 | 何时可选 |
-|---|---|---|
-| Goal | 始终 | — |
-| Background | 任务需要上下文才能理解 | 简单自明任务 |
-| Task Scope | 始终 | — |
-| Non-goals | 任务容易范围蔓延时 | 边界清晰时 |
-| Assumptions | 有不确定信息时 | 所有信息确定时 |
-| Open Questions | 关键信息缺失时 | 无需用户确认时 |
-| Suggested Approach | 任务需要执行路径时 | 纯分析/审查任务 |
-| Deliverables | 始终 | — |
-| Acceptance Criteria | 始终 | — |
-| Risk / Permission Notes | 涉及副作用时 | 纯信息任务 |
-| Final Response Format | 复杂任务、需用户接手时 | 简单任务 |
+| 字段 | 优先级 | 何时必须 | 何时可省略 |
+|---|---|---|---|
+| Goal | P0 | 始终 | — |
+| Task Scope | P0 | 始终 | — |
+| Non-goals | P0 | 始终 | — |
+| Deliverables | P0 | 始终 | — |
+| Acceptance Criteria | P0 | 始终 | — |
+| Risk / Permission Notes | P0 | 涉及副作用时 | 纯信息任务 |
+| Background | P1 | 任务需要上下文 | 简单自明任务 |
+| Assumptions | P1 | 有不确定信息 | 所有信息确定 |
+| Open Questions | P1 | 关键信息缺失 | 无需确认时（不要硬填） |
+| Suggested Approach | P1 | 需要执行路径 | 纯分析/审查任务 |
+| Final Response Format | P1 | 复杂任务、需用户接手 | 简单任务 |
 
 ## 使用方式
 
