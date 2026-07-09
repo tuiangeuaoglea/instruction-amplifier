@@ -191,7 +191,8 @@ instruction-amplifier/
 │   ├── create-ppt.md                  # 创建 PPT
 │   ├── write-doc.md                   # 撰写文档
 │   ├── learning-plan.md               # 学习计划
-│   └── deploy-service.md              # 部署服务
+│   ├── deploy-service.md              # 部署服务
+│   └── clarify-requirements.md        # 需求澄清（核心样本）
 ├── prompts/
 │   ├── claude-code-start.md           # 项目继续开发的启动 prompt
 │   └── self-review.md                 # 输出质量自查 prompt
@@ -210,7 +211,7 @@ instruction-amplifier/
 - [x] 项目骨架和文档
 - [x] 核心概念定义
 - [x] Claude Skill 原型
-- [x] 7 个宽泛样本
+- [x] 8 个宽泛样本（含需求澄清等核心场景）
 - [ ] 社区反馈收集
 
 ### 中期（v0.2）

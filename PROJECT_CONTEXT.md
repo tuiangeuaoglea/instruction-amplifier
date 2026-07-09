@@ -44,7 +44,7 @@ README + docs + skill + samples + prompts + examples
 具体：
 - 核心概念和定位文档
 - Claude Code Skill 原型（6 种放大模式）
-- 7 个宽泛任务样本
+- 8 个宽泛任务样本（含需求澄清等核心场景）
 - 项目迭代启动 prompt
 - 输出质量自查 prompt
 - 3 个完整放大示例
