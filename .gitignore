@@ -1,0 +1,38 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+
+# Build
+dist/
+build/
+*.egg-info/
+
+# Cache
+.cache/
+tmp/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Sensitive (extra safety net)
+*.pem
+*.key
+credentials.*
+*secret*
