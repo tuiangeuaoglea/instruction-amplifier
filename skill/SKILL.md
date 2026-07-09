@@ -80,6 +80,18 @@ description: Use when the user gives a short, vague, informal, or under-specifie
 2. 建议步骤 2
 （给方向，不写死实现细节。）
 
+**Suggested Approach 格式化硬约束**：
+- 编号必须从 1 开始，连续递增，不允许跳号
+- 子 bullet（`-`）必须挂在一个父级编号步骤下，不允许孤立缩进
+- 不允许出现没有父级步骤的缩进 bullet
+- 审查/分析类任务推荐结构：
+  1. 获取并阅读材料全文
+  2. 从以下维度逐项审查：
+     - 维度 A
+     - 维度 B
+  3. 按严重程度标注问题
+  4. 输出审查报告
+
 ### Deliverables
 - 具体交付物及其形态（文件、文档、报告、配置等）
 
