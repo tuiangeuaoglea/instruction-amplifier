@@ -104,7 +104,7 @@ description: Use when the user gives a short, vague, informal, or under-specifie
      - 维度 B
   3. 按严重程度标注问题
   4. 输出审查报告
-n**Deep Amplify 例外**：复杂多阶段任务（Deep Amplify 模式）的 Suggested Approach 允许使用 phase 分组：
+**Deep Amplify 例外**：复杂多阶段任务（Deep Amplify 模式）的 Suggested Approach 允许使用 phase 分组：
 - 顶层使用 `#### Phase N：[名称]` 分组，不替代编号步骤
 - 每个 phase 内部仍必须遵守格式化硬约束（编号从 1 开始、连续递增、子 bullet 挂父级）
 - Phase heading 用于组织阶段边界，不是执行步骤本身
