@@ -1,0 +1,16 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Markdown — LF in repo, platform-native on checkout
+*.md text eol=lf
+
+# Shell scripts — always LF
+*.sh text eol=lf
+
+# Binary files — no normalization
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
