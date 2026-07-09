@@ -9,48 +9,75 @@
 
 ## 输出模板
 
+可选前置（仅在有帮助时）：
+
 ```markdown
-## 任务委托书：[任务简述]
+> **角色定位 / Required Expertise**（可选）
+> 你是一个 XXX。请从 XXX 视角处理该任务。
+```
 
-### 1. 用户真实意图
-（用户真正想要什么，可能比字面意思更深一层）
+核心结构：
 
-### 2. 任务类型
-（开发 / 分析 / 文档 / 规划 / 调试 / 部署）
+```markdown
+## Agent-Ready Task Brief：[任务简述]
 
-### 3. 合理假设
+### Goal
+（最终要达成什么结果。尽量短，1-2 句话。不要展开背景或执行方法。）
+
+### Background
+（为什么要做、已有上下文、用户意图背后的场景。不要重复 Goal。）
+
+### Task Scope
+（涵盖范围 + 明确边界。包含什么、不包含什么。）
+
+### Non-goals
+（明确不做的事，防止 Agent 范围蔓延。）
+
+### Assumptions
 - 假设 1（为什么这样假设）
-- 假设 2
 
-### 4. 必要上下文
-- 技术栈 / 工具 / 环境
-- 关键约束
+### Open Questions（可选）
+- 不能擅自决定、需要用户确认的问题（最多 3 个）
+（没有关键缺失信息时直接省略此字段，不要硬填占位内容。）
 
-### 5. 任务边界
-- 包含：
-- 不包含：
-
-### 6. 非目标
-（明确不做的事情）
-
-### 7. 执行协议
+### Suggested Approach
 1. 步骤 1
 2. 步骤 2
-3. ...
 
-### 8. 输出要求
-（代码 / 文档 / 报告 / 配置 / PR）
+**格式化约束**：编号必须从 1 开始连续递增；子 bullet 必须挂父级编号下；不允许孤立缩进 bullet。
 
-### 9. 验收标准
-- [ ] 标准 1
-- [ ] 标准 2
+### Deliverables
+- 具体交付物及其形态
 
-### 10. 平台适配
-（如需要，针对特定 Agent 的格式调整）
+### Acceptance Criteria
+- [ ] 可验证的标准 1
+- [ ] 可验证的标准 2
+
+### Risk / Permission Notes
+- 是否涉及文件修改、删除、外部调用、密钥等风险
+
+### Final Response Format
+（任务完成后如何汇报。默认骨架：）
+1. Summary — 1-3 句话
+2. Deliverables — 本次产出
+3. Key Findings / Changes / Plan — 核心内容
+4. Verification / Acceptance Check
+5. Open Questions / Next Steps — 只在需要时列出
 ```
+
+## Goal vs Background 边界
+
+- **Goal**：回答"最终要达成什么结果"，1-2 句话，不展开背景和原因
+- **Background**：回答"为什么要做、有什么上下文"，不要重复 Goal
+
+## 字段可省略规则
+
+P0（必须优先保留）：Goal / Task Scope / Non-goals / Deliverables / Acceptance Criteria / Risk Notes（涉及风险时）
+P1（可选省略）：Background / Assumptions / Open Questions / Suggested Approach / Final Response Format
+Open Questions 没有关键缺失信息时省略，不要硬填。
 
 ## 使用建议
 
-- 大多数任务适用此模板
-- 如果某个段落不适用，可以直接省略
-- 保持简洁，每段 2-5 条即可
+- 不默认绑定 GitHub、PR、commit、push
+- 保持简洁，每字段 2-5 条
+- Role：仅在有帮助时出现，不编号
