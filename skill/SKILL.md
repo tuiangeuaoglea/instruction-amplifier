@@ -43,12 +43,25 @@ description: Use when the user gives a short, vague, informal, or under-specifie
 
 ## 输出结构 — Universal Task Brief（v0.2）
 
-可选前置：角色定位（不编号，仅在有帮助时出现）
+可选前置：角色定位 / Required Expertise（不编号，仅在有帮助时出现）
 
 ```markdown
 > **角色定位 / Required Expertise**（可选）
-> 你是一个 XXX。请从 XXX 视角处理该任务。
+> 请从 XXX 专业视角处理该任务。
 ```
+
+**Required Expertise 使用约束**：
+- 只描述任务所需的**专业视角或判断标准**，不写成 Agent 身份
+- 不出现 Agent 名称：不写"你是 Claude Code / Codex / Hermes"
+- 不覆盖 Goal、Scope、Deliverables、Acceptance Criteria 等主结构字段
+- 不让 brief 偏向当前宿主 Agent 的风格或默认行为
+- 如果任务不需要特定专业视角，省略此字段
+
+好的方向：
+> Required expertise: open-source maintainer and technical documentation reviewer.
+
+不好的方向：
+> You are Claude Code, a local engineering agent. Modify files and commit changes.
 
 核心结构：
 
@@ -91,6 +104,10 @@ description: Use when the user gives a short, vague, informal, or under-specifie
      - 维度 B
   3. 按严重程度标注问题
   4. 输出审查报告
+**Deep Amplify 例外**：复杂多阶段任务（Deep Amplify 模式）的 Suggested Approach 允许使用 phase 分组：
+- 顶层使用 `#### Phase N：[名称]` 分组，不替代编号步骤
+- 每个 phase 内部仍必须遵守格式化硬约束（编号从 1 开始、连续递增、子 bullet 挂父级）
+- Phase heading 用于组织阶段边界，不是执行步骤本身
 
 ### Deliverables
 - 具体交付物及其形态（文件、文档、报告、配置等）

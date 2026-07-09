@@ -13,7 +13,8 @@
 
 ```markdown
 > **角色定位 / Required Expertise**（可选）
-> 你是一个 XXX。请从 XXX 视角处理该任务。
+> 请从 XXX 专业视角处理该任务。
+（不写 Agent 名称，不写成"你是 Claude Code / Codex / Hermes"。只描述任务所需的专业判断视角。不需要时省略。）
 ```
 
 核心结构：
