@@ -1,3 +1,8 @@
+---
+name: instruction-amplifier
+description: Use when the user gives a short, vague, informal, or under-specified request and needs it expanded into a clear, agent-ready task brief with goal, context, scope, assumptions, open questions, deliverables, acceptance criteria, and risk or permission boundaries.
+---
+
 # Instruction Amplifier — Claude Code Skill
 
 ## 概述
@@ -45,34 +50,41 @@
 ### 2. 任务类型
 （开发 / 分析 / 文档 / 规划 / 调试 / 部署）
 
-### 3. 合理假设
+### 3. 角色定位 / Required Expertise
+（这个任务需要 Agent 以什么角色或专业视角处理。
+轻度："请从后端工程视角处理该任务。"
+中度："你是一个资深后端工程师，请以这个角色完成该任务。"
+重度："你是一个负责内部工具部署和安全边界设计的 DevOps 工程师。你不需要关心前端 UI。"
+仅在有帮助时出现，不强制填写。）
+
+### 4. 合理假设
 - 假设 1（为什么这样假设）
 - 假设 2
 
-### 4. 必要上下文
+### 5. 必要上下文
 - 技术栈 / 工具 / 环境
 - 关键约束
 
-### 5. 任务边界
+### 6. 任务边界
 - 包含：
 - 不包含：
 
-### 6. 非目标
+### 7. 非目标
 （明确不做的事情）
 
-### 7. 执行协议
+### 8. 执行协议
 1. 步骤 1
 2. 步骤 2
 3. ...
 
-### 8. 输出要求
+### 9. 输出要求
 - 代码 / 文档 / 报告 / 配置
 
-### 9. 验收标准
+### 10. 验收标准
 - [ ] 标准 1
 - [ ] 标准 2
 
-### 10. 平台适配
+### 11. 平台适配
 （如需要，针对特定 Agent 的格式调整）
 ```
 
