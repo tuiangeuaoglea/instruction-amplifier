@@ -18,7 +18,18 @@ Deep 是内部补全深度，不是对外模式。适用于复杂项目、架构
 
 ## 内部构建
 
-Deep 应执行更完整的 Context Grounding：读取项目上下文、建立 Change Surface Map、检查规则引用关系、检查最近 diff、设计测试矩阵。使用 Agent Task Contract 全部字段（含 Operational Planning）深度构建，六问检查验证。最终渲染为自然语言指令。
+Deep 应执行更完整的 Context Grounding：读取项目上下文、建立 Change Surface Map、检查规则引用关系、检查最近 diff、设计测试矩阵。使用 Agent Task Contract 全部字段（含 Operational Planning 和 Per-Target Operational Expansion）深度构建，六问检查验证。Deep 任务应构建行为级 Test Contract（见下方）。最终渲染为自然语言指令。
+
+### 行为级 Test Contract
+
+Deep 任务必须为自举或工程类任务构建行为测试。每个测试包含：
+- **Input**：触发指令
+- **Available Context**：该测试可用的上下文（如是否可读取仓库）
+- **Expected Behaviors**：输出必须满足的行为（至少 3 项）
+- **Forbidden Behaviors**：输出不得出现的行为（至少 2 项）
+- **Pass Conditions**：明确的可判定通过条件
+
+自举测试至少验证：引用真实文件、按执行顺序组织、区分 Decision Status、不原样展示 Evidence Map 或表格、Review Gate 位置正确。
 
 ## 输出形态
 

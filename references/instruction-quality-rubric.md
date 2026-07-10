@@ -32,11 +32,19 @@
 - 1：有具体步骤但未说明操作对象和判断标准
 - 2：步骤明确到具体文件、具体位置、判断标准和验证方式
 
-## 6. Cross-File Coherence（跨文件一致性）
-是否说明多个文件或规则之间如何配合。
-- 0：只列出文件清单
-- 1：提到文件间关系但不够具体
-- 2：明确说明文件间依赖、同步和冲突关系
+## 6. Internal Consistency（内部一致性）
+计划中的 Decision Status、指令中的修改要求、测试用例和汇报要求是否自洽。
+- 0：指令中的修改要求与 Decision Status 矛盾；文件被同时表述为"修改"和"不修改"；测试编号重复或缺失；交付物与任务类型不匹配
+- 1：整体一致但存在轻微遗漏或表述不清
+- 2：Decision Status 之间无冲突、指令修改与 Status 一致、测试完整无重复、交付物与任务匹配
+
+注：此维度评的是指令生成时的**计划一致性**（planned consistency），不是执行后的一致性。仅当 Decision Status 可应用时评分；对于不涉及文件修改的纯审查/咨询任务标记为 N/A。
+
+硬性失败条件：
+- 测试编号重复或缺失
+- MUST_CHANGE 与 NO_CHANGE 指向同一 Target
+- 指令声称某文件 NO_CHANGE 但同时要求修改它
+- 评分依据无法指向具体内容
 
 ## 7. Grounded Boundaries（有依据的边界）
 边界是否与当前任务相关。
@@ -65,8 +73,22 @@
 ## 目标
 
 - 修改后自举测试 ≥ 17/20
-- Context Grounding、Operational Specificity、Hallucination Control 不能为 0
-- Cross-File Coherence 仅在任务涉及多个文件或规则时评分，单文件任务标记为 N/A 且不扣分
-- 评分时必须附简短依据，说明每项分数对应的具体证据（引用对话内容或实际文件内容）
+- Context Grounding、Operational Specificity、Hallucination Control、Internal Consistency 不能为 0
+- Cross-File Coherence（原维度 6）已替换为 Internal Consistency
+- 评分时必须附简短依据，说明每项分数对应的具体证据
 - 如果字数变多但得分未提高，判定本轮失败
 - 分数提高但新增细节无事实来源的，判定 Hallucination Control 扣分
+
+## 自评分规则
+
+同一模型生成并评分时，不允许仅凭自评分判定完成。
+
+- 自评分只能作为初筛。
+- 18 分以上必须经过独立 Codex review 或第二上下文审查。
+- 20/20 只允许在以下条件全部满足时给出：
+  - 没有已知 Remaining Gaps
+  - 没有一致性问题（Internal Consistency = 2）
+  - 每项均有具体证据
+  - 独立审查无实质性问题
+- 如果报告明确列出仍有缺口，相关维度不能全部满分。
+- 不要为了表现改进效果而人为压低 baseline 或抬高 new score。

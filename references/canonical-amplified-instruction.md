@@ -35,9 +35,62 @@ Canonical Amplified Instruction must be direct, structured, and executable.
 - Agent Task Contract（角色、目标、步骤、交付物、验收、边界）
 - Operational Change Plan（文件级修改映射、同步关系、验证方式）
 
-对于复杂工程任务，最终指令可以自然出现：当前问题、本轮目标、需要检查或修改的文件及其当前职责、每个文件的修改方向、关键设计原则、禁止事项、测试用例、审查方式和最终汇报要求。这些属于任务指令正文，不属于外层解释。
+对于复杂工程任务，最终指令可以自然出现：当前问题、本轮目标、需要检查或修改的文件、每个文件的修改方向、关键设计原则、禁止事项、测试用例、审查方式和最终汇报要求。
 
 不要把内部 Evidence Map、Change Surface Map 或 Operational Planning 原样显示。但它们的结论应自然融入指令的每个部分。
+
+### Evidence-to-Action Compression（证据到行动压缩）
+
+Evidence is for reasoning. Action-relevant conclusions are for rendering.
+
+最终指令只保留会改变以下内容的事实：
+- 目标
+- 修改对象
+- 执行顺序
+- 修改边界
+- 文件间同步关系
+- 验证方式
+- 最终交付物
+
+不要在最终输出中完整罗列：
+- 读过哪些文件
+- 每个文件的全部当前职责
+- 所有内部推断过程
+- Evidence Map
+- Change Surface Map 表格
+- Rubric 计算过程
+
+允许简洁说明当前问题，但应压缩成行动依据，例如：
+
+不要输出：
+> 已读取并确认以下事实：SKILL.md 当前 v0.4，三层架构……agent-task-contract.md 10 字段定义完整……
+
+应压缩为：
+> 当前已具备 Context Grounding 和 Agent Task Contract，但仓库事实仍被大量直接展示，尚未稳定转化为自然的文件级执行指令。
+
+### 禁止机械展示 Change Surface Map
+
+最终指令禁止按以下格式逐文件罗列：
+> 文件：SKILL.md
+> 当前职责：……
+> 已观察问题：……
+> 本轮改动：……
+> 验证方式：……
+
+复杂工程任务允许按文件展开，但必须写成执行顺序而非表格导出：
+
+✅ 正确的执行顺序写法：
+> 1. 先调整 SKILL.md 的主流程，在步骤 5 后插入 Context Grounding……
+> 2. 随后同步 agent-task-contract.md，在 Final Report 后新增 Per-Target Operational Expansion……
+> 3. 再检查 standard-amplify.md 和 deep-amplify.md 是否需要同步上下文规则……
+> 4. quick-amplify.md 只在发现兼容性问题时修改……
+> 5. review-gate.md 本轮保持不变……
+
+❌ 禁止的表格导出写法：
+> | 文件 | 当前职责 | 已观察问题 | 本轮改动 | 验证方式 |
+> | SKILL.md | 主入口…… | 缺少…… | 插入…… | 检查…… |
+
+要求最终结果读起来像资深负责人布置任务，而不是内部表格导出。
 
 ## 输出第一行
 

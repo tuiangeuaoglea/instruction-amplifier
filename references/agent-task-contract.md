@@ -209,18 +209,36 @@ Contract 中每个字段应标注信息来源：
 
 ## Change Surface Map（变更面映射）
 
-涉及当前项目修改时，在内部建立文件级修改映射：
+涉及当前项目修改时，在内部建立文件级修改映射。**此表仅用于内部构建，禁止在最终指令中机械展示。**
 
-| Target | Current Responsibility | Observed Issue | Intended Change | Verification |
-|---|---|---|---|---|
+### Per-Target Operational Expansion
 
-- Target：实际文件、目录、函数、变量或配置
-- Current Responsibility：它在项目中的当前职责（从实际内容读取）
-- Observed Issue：从实际内容中观察到的问题
-- Intended Change：本轮需要做什么修改
-- Verification：如何证明修改生效
+对每个关键修改对象，内部构建：
 
-这个表仅用于内部构建，不要求机械显示。最终指令应自然体现这些信息。例如不能只写"修改 SKILL.md 和相关 reference"，而应说明 SKILL.md 当前缺少什么、需要插入到哪里、与哪些规则需要同步。
+- **Target**：实际文件、目录、函数、变量或配置
+- **Current Responsibility**：它在项目中的当前职责（从实际内容读取）
+- **Evidence**：支持所选 Decision Status 的具体依据。对 MUST_CHANGE 应引用实际观察到的规则缺口、冲突或缺失；对 INSPECT_AND_DECIDE 应说明为什么相关但不确定；对 NO_CHANGE 应说明为什么当前职责稳定无需修改
+- **Decision Status**（必填）：
+  - `MUST_CHANGE` — 已有充分证据确认本轮需要修改
+  - `INSPECT_AND_DECIDE` — 与任务相关，但是否修改应在进一步读取后决定
+  - `NO_CHANGE` — 已确认当前职责稳定，本轮不应修改
+- **Intended Action**：本轮的具体修改操作
+- **Coupled Targets**：与此修改联动的其他文件或规则
+- **Verification**：如何证明修改生效
+
+### Decision Status 渲染规则
+
+最终指令中不显示 MUST_CHANGE / INSPECT_AND_DECIDE / NO_CHANGE 标签，而应自然渲染：
+
+- MUST_CHANGE → "请修改 SKILL.md……"
+- INSPECT_AND_DECIDE → "同时检查 quick-amplify.md；只有与新规则冲突时才调整。"
+- NO_CHANGE → "review-gate.md 当前稳定，本轮保持不变。"
+
+### 一致性强制要求
+
+- MUST_CHANGE 与 NO_CHANGE 不能同时指向同一 Target
+- 声称 NO_CHANGE 的文件不能在后续实际修改
+- 最终汇报中修改文件列表必须与 Decision Status 一致
 
 ---
 

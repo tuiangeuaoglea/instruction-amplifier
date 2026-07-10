@@ -97,18 +97,28 @@ v0.2 的 11 字段仍用于防止遗漏目标、范围、边界、交付物、�
 
 ## 内部补全深度
 
-三种内部补全深度，不是三种对外模式。默认使用 standard。
+三种内部补全深度，不是三种对外模式。默认使用 standard。对外输出形态统一，不显示 Quick / Standard / Deep 标签。
 
 ### Quick
-适用于非常简单、边界明确的任务。最低要求：目标、具体对象、必要边界、交付物。不能退化成泛化的一句话。
+- 不执行完整 Evidence Map 和 Rubric。
+- 只处理目标、具体对象、必要边界、交付物和验证。
+- 适用于非常简单、边界明确的任务。不能退化成泛化的一句话。
 
 ### Standard（默认）
 参见 `references/standard-amplify.md`。
-通常应包含：任务角色、当前背景、明确目标、具体对象、分步骤执行、交付物、验收标准、权限或范围边界、最终汇报方式。质量应接近有经验的人给 Agent 写的详细任务指令。
+- 执行最小 Context Grounding。
+- 对关键对象进行 Per-Target Operational Expansion（含 Decision Status）。
+- 不默认输出完整仓库诊断。
+- 通常应包含：任务角色、当前背景、明确目标、具体对象、分步骤执行、交付物、验收标准、权限或范围边界、最终汇报方式。
 
 ### Deep
 参见 `references/deep-amplify.md`。
-适用于复杂项目、架构设计、部署、Skill 开发、多文件修改、跨阶段任务。可以包含更完整背景、阶段划分、文件级修改清单、依赖和风险、测试矩阵、Review 要求、提交和汇报协议。但最终仍是可直接交给 Agent 的指令。
+- 执行 Change Surface Map、跨文件一致性检查和行为级 Test Contract。
+- Rubric 只在复杂任务或显式质量评估时启用。
+- 适用于复杂项目、架构设计、部署、Skill 开发、多文件修改、跨阶段任务。
+- 最终仍是可直接交给 Agent 的指令。
+
+不要让所有请求都经过完整的 18 步重流程。Quick 跳过 Evidence Map 和 Rubric；Standard 不输出完整仓库诊断；Deep 才启用全流程。
 
 ## 主流程
 
@@ -116,20 +126,21 @@ v0.2 的 11 字段仍用于防止遗漏目标、范围、边界、交付物、�
 2. 将用户输入隐含理解为"把这件事转化成适合 Agent 执行的指令"。
 3. 判断任务类型。
 4. 提取用户提供的具体事实和对象。
-5. 执行 Context Grounding：收集对话上下文、判断宿主能力、必要时进行最小只读仓库检查。
-6. 建立内部 Evidence Map：区分用户事实、仓库事实、推断和未知。
-7. 选择合适的任务角色。
-8. 使用 Universal Task Brief 检查完整性。
-9. 构建 Agent Task Contract（10 字段 + Context Evidence + Change Surface Map + Operational Decomposition）。
-10. 执行六问可执行性检查。
-11. 根据 quick / standard / deep 选择内部补全深度，默认 standard。Standard 和 Deep 应使用 Context Grounding 结果。
-12. 渲染 Canonical Amplified Instruction，有机融合事实和规划。
-13. 第一行直接输出指令正文。
-14. 删除无关、重复、泛化和装饰性内容。
-15. 添加必要确认项。
-16. 添加轻量 Review Gate。
-17. 用户回复"修改：..."时，融合修改并重新构建整个 Contract。
-18. 用户回复"放弃"时停止。
+5. 根据 quick / standard / deep 选择内部补全深度，默认 standard。
+6. **Quick 路径**：跳过 Evidence Map，直接构建最小 Contract（目标+对象+边界+交付物+验证），跳到步骤 13。
+7. **Standard/Deep 路径**：执行 Context Grounding——收集对话上下文、判断宿主能力、必要时进行最小只读仓库检查。
+8. 建立内部 Evidence Map：区分用户事实、仓库事实、推断和未知。
+9. 选择合适的任务角色。
+10. 使用 Universal Task Brief 检查完整性。
+11. 构建 Agent Task Contract（10 字段 + Context Evidence + Per-Target Operational Expansion + Operational Decomposition）。Deep 额外执行 Change Surface Map、跨文件一致性检查和行为级 Test Contract。
+12. 执行六问可执行性检查。Deep 额外执行 Rubric 自评（仅初筛，18+ 需独立审查）。
+13. 渲染 Canonical Amplified Instruction，有机融合事实和规划，应用 Evidence-to-Action Compression。
+14. 第一行直接输出指令正文。
+15. 删除无关、重复、泛化和装饰性内容。
+16. 添加必要确认项。
+17. 添加轻量 Review Gate。
+18. 用户回复"修改：..."时，融合修改并重新构建整个 Contract。
+19. 用户回复"放弃"时停止。
 
 ## 失败判定
 
