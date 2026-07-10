@@ -25,6 +25,39 @@ Do not activate merely because the message mentions "amplify", "放大", "task b
 
 If this skill was loaded during an ordinary coding, review, testing, resume, or debugging request without explicit invocation, do not rewrite the request. State briefly that Instruction Amplifier should only run when explicitly invoked, then answer the user's actual request normally if possible.
 
+## 显式模式选择
+
+用户可以在调用时显式指定内部补全深度：
+
+- `/instruction-amplifier quick: <request>` — 强制 Quick 深度
+- `/instruction-amplifier standard: <request>` — 强制 Standard 深度
+- `/instruction-amplifier deep: <request>` — 强制 Deep 深度
+- `/instruction amplifier quick: <request>` 等同理（空格分隔的变体同样支持）
+
+解析规则：
+
+1. 从用户消息中提取 `quick:` / `standard:` / `deep:` 前缀（冒号后可跟可选空格）。提取后的剩余文本为任务请求；模式前缀本身不进入指令正文。
+2. 如果用户未写模式前缀，使用 auto 判断——按现有"深度选择与路由"规则自动选择，不在最终输出中显示模式标签。
+3. 如果用户写了无法识别的模式（如 `/instruction-amplifier foo: ...`），按 auto 处理，不报错。
+
+### `/instruction-amplifier help`
+
+当用户输入仅为 `/instruction-amplifier help` 或 `/instruction amplifier help`（无其他任务内容）时：
+
+只输出以下简短用法说明，不生成任务委托书，不执行 Context Grounding，不加 Review Gate：
+
+```
+用法：
+  /instruction-amplifier [quick:|standard:|deep:] <你的请求>
+
+模式：
+  quick     简单、单对象、轻量但可执行。适合：小脚本、单文件修改、边界明确的任务。
+  standard  普通工程任务（默认）。适合：涉及当前项目、多文件、需要上下文的任务。
+  deep      复杂、多文件、架构、审查闭环。适合：Skill 开发、架构设计、给 Claude Code 的专家任务委托书。
+
+省略模式时自动判断。
+```
+
 ## 内部架构
 
 ### 0. Context Grounding — 上下文锚定层
@@ -105,12 +138,15 @@ v0.2 的 11 字段仍用于防止遗漏目标、范围、边界、交付物、�
 
 ## 内部补全深度
 
-三种内部补全深度，不是三种对外模式。默认使用 standard。对外输出形态统一，不显示 Quick / Standard / Deep 标签。
+三种内部补全深度。用户可通过前缀显式选择，但对外输出形态统一，不显示 Quick / Standard / Deep 标签。默认使用 standard。
 
 ### Quick
 - 不执行完整 Evidence Map 和 Rubric。
 - 只处理目标、具体对象、必要边界、交付物和验证。
 - 适用于非常简单、边界明确的任务。不能退化成泛化的一句话。
+- **不得默认扫描项目结构**：Quick 任务不涉及当前项目上下文时，不应执行文件系统扫描、Git 状态检查或仓库结构分析。
+- **不得无依据发明细节**：不应凭空编造 CLI 参数名、函数签名、测试框架、编码策略、文件路径等用户未提供的信息。只能基于用户已给出的具体信息进行组织，缺失信息应标注为"需要确认"。
+- **可给出必要建议，但要避免成熟工具化**：可以提示"用 argparse 处理参数""用 csv 标准库"等常识性建议，但不应把简单脚本包装成带配置文件和测试套件的完整工具。
 
 ### Standard（默认）
 参见 `references/standard-amplify.md`。
@@ -145,7 +181,7 @@ v0.2 的 11 字段仍用于防止遗漏目标、范围、边界、交付物、�
 2. 将用户输入隐含理解为"把这件事转化成适合 Agent 执行的指令"。
 3. 判断任务类型。
 4. 提取用户提供的具体事实和对象。
-5. 根据 quick / standard / deep 选择内部补全深度，默认 standard。
+5. 如果用户通过 `quick:` / `standard:` / `deep:` 前缀显式指定了模式，使用指定模式；否则按"深度选择与路由"规则自动判断，默认 standard。
 6. **Quick 路径**：跳过 Evidence Map，直接构建最小 Contract（目标+对象+边界+交付物+验证），跳到步骤 13。
 7. **Standard/Deep 路径**：执行 Context Grounding——收集对话上下文、判断宿主能力、必要时进行最小只读仓库检查。
 8. 建立内部 Evidence Map：区分用户事实、仓库事实、推断和未知。
@@ -197,11 +233,19 @@ A generated instruction fails when the target Agent still has to guess how to pe
 
 仅当用户当前消息显式调用以下任一形式时触发：
 - `/instruction-amplifier`
+- `/instruction-amplifier quick: <request>`
+- `/instruction-amplifier standard: <request>`
+- `/instruction-amplifier deep: <request>`
+- `/instruction-amplifier help`
 - `/instruction amplifier`
+- `/instruction amplifier quick: <request>`
+- `/instruction amplifier standard: <request>`
+- `/instruction amplifier deep: <request>`
+- `/instruction amplifier help`
 - UI 中明确选择 instruction-amplifier skill
 
 以下情况不得触发：
 - 普通短请求或模糊请求
-- 用户只是提到 "amplify"、"放大"、"task brief"、"Agent"、"Claude Code"、"CC"
+- 用户只是提到 "amplify"、"放大"、"task brief"、"Agent"、"Claude Code"、"CC"、"quick"、"standard"、"deep"
 - 用户正在测试、审查、调试或恢复会话
 - 用户讨论 instruction-amplifier 项目本身，但没有显式调用本 skill
