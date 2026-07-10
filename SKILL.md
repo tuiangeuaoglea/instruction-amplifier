@@ -3,9 +3,9 @@ name: instruction-amplifier
 description: Use when the user gives a short, vague, informal, or under-specified request and needs it rewritten into a clear, actionable instruction they can hand directly to an Agent.
 ---
 
-# Instruction Amplifier — v0.3
+# Instruction Amplifier — v0.4
 
-## 核心语义：默认隐含"我该怎么跟 Agent 说"
+## 核心语义
 
 When this skill is invoked, treat the user's input as if it implicitly asks:
 
@@ -13,36 +13,31 @@ When this skill is invoked, treat the user's input as if it implicitly asks:
 
 This is an internal interpretation only. Do not render it as a visible prefix, heading, or explanation.
 
-当用户调用 instruction-amplifier 时，默认不是让你完成用户原任务，而是让你把用户原话改写成一段更适合交给 Agent 执行的指令。
+最终输出不要说"我可以这样跟 Agent 说"，不要加"放大后的指令"标题，不要加任何前缀或外层说明。第一行必须直接是放大后的指令正文。
 
-最终输出不要说"我可以这样跟 Agent 说"，不要加"放大后的指令"标题，不要加任何前缀或外层说明。
+"无前缀"不等于"短"。"指令放大器"不等于"把短句扩成一段泛泛请求"。目标是把用户短意图转化成目标 Agent 可以直接执行的高质量任务指令。
 
-最终输出的第一行必须直接是放大后的指令正文。
+## 三层内部架构
 
-"无前缀"不等于"短"。"指令放大器"不等于"把短句扩成一段泛泛请求"。目标效果应该接近 ChatGPT 给 Claude Code 写任务时的那种详细指令。
+### 1. Universal Task Brief — 完整性检查骨架
 
-例如：
+v0.2 的 Goal / Background / Task Scope / Non-goals / Assumptions / Open Questions / Suggested Approach / Deliverables / Acceptance Criteria / Risk Notes / Final Response Format 仍然有效。用于防止遗漏目标、范围、边界、交付物、验收标准和风险。不作为默认可见输出格式。
 
-用户输入：`我想做一个个人管理 skill。`
+### 2. Agent Task Contract — 执行定义层
 
-正确输出方向：直接输出一段可以发给 Agent 的高细节密度指令。
-错误输出方向：直接开始设计个人管理 skill 的完整方案。
-错误输出形式：`我可以这样跟 Agent 说：请帮我设计一个个人管理 skill……`
-错误输出形式：`## 放大后的指令\n请帮我设计一个个人管理 skill……`
-错误输出形式：`请帮我设计一个个人管理 skill。它可以帮助用户管理日常事务。请考虑各种功能并给出方案。`（太泛）
+参见 `references/agent-task-contract.md`。
 
-## Universal Task Brief 的定位
+把抽象意图转化成目标 Agent 可以直接执行的任务。内部构建时回答 10 个问题：Task Role、Current Situation、Desired Outcome、Concrete Targets、Required Actions、Deliverables、Acceptance Criteria、Boundaries and Non-goals、Verification、Final Report。
 
-Universal Task Brief 是内部骨架。Canonical Amplified Instruction 是默认用户可见产物。
+构建完成后执行六问可执行性检查，确保指令不是泛化套话。
 
-v0.2 的 Goal / Background / Task Scope / Non-goals / Assumptions / Open Questions / Suggested Approach / Deliverables / Acceptance Criteria / Risk Notes / Final Response Format 仍然有效，但：
+### 3. Canonical Amplified Instruction — 最终渲染层
 
-- 这些字段主要用于内部构建和自检。
-- 最终输出不要机械展示完整 11 字段。
-- 最终输出不要加标题。
-- 最终输出不要加"可以这样说"之类的外层壳。
-- 放大后的结果应该仍然是一条指令，但必须是信息密度高的指令。
-- 结构只服务于让这条指令更清楚、更可执行，不是为了展示结构本身。
+参见 `references/canonical-amplified-instruction.md`。
+
+把 Agent Task Contract 渲染成自然语言指令。第一行直接进入指令正文，不添加外层标题或解释。可以使用自然段、编号步骤、文件列表、验收清单、禁止事项和最终汇报要求。最终能够直接复制给目标 Agent。
+
+**Universal Task Brief checks completeness. Agent Task Contract defines execution. Canonical Amplified Instruction renders the final copyable instruction.**
 
 ## 默认输出协议
 
@@ -56,6 +51,7 @@ v0.2 的 Goal / Background / Task Scope / Non-goals / Assumptions / Open Questio
 - 不要机械展示完整 11 字段结构。
 - 不要为了填结构而加入无关内容。
 - 指令正文应具备足够信息密度，让 Agent 知道下一步该打开什么、检查什么、怎么执行。
+- 允许并推荐在指令正文内部使用自然段、编号步骤、文件列表、验收清单。
 - 不要为了短而变成一句泛泛请求。
 - 不要默认加入 GitHub、PR、commit、push。
 - 不要默认让 Agent 修改文件、运行命令或执行高风险动作。
@@ -63,16 +59,18 @@ v0.2 的 Goal / Background / Task Scope / Non-goals / Assumptions / Open Questio
 - 如果存在真正影响任务结果的问题，可以在指令正文之后加入"需要确认：..."，否则省略。
 - 不要输出"我补充了什么"总结、关键补全标注、原文映射、颜色标注。
 
-## 高细节密度规则
+## 高细节密度与具体性规则
 
 参见 `references/specificity-rules.md`。
 
 关键要求：
 
-- 角色定位：当任务有明显专业领域时，自然加入任务角色定位。
 - 具体信息保留：用户给出的文件名、变量名、路径、端口等必须保留并围绕展开。
-- 非泛化门槛：Agent 看完后必须知道第一步该打开什么、查什么、改哪里、怎么汇报。
-- 默认使用 standard detail，不是 compact detail。
+- 基于事实扩展：可以补充执行结构，不能编造事实。
+- 具体胜于冗长：增加执行需要的信息，不增加无关内容。
+- 禁止泛化逃生短语："请全面检查""请从多个维度分析"等不能单独作为任务要求。
+- 角色定位服务判断标准，不是装饰。
+- 模板化检测：如果指令换到另一个项目仍然完全适用，说明过于模板化。
 
 ## Review Gate
 
@@ -85,65 +83,72 @@ v0.2 的 Goal / Background / Task Scope / Non-goals / Assumptions / Open Questio
 ```
 
 - Review Gate 必须放在指令正文之后，不能出现在指令之前。
-- 它不能污染指令正文。
+- Review Gate 不能污染指令正文。
 - Review Gate 是 footer，不应导致主指令被压缩。
+- 用户回复"修改：..."时，应修改整个 Agent Task Contract 并重建指令，而不是只在原文末尾追加。
+- 用户回复"放弃"后停止。
 - 用户明确要求"只给最终指令"时，可以省略 Review Gate。
-- 其他情况下，Review Gate 默认常驻。
+
+## 内部补全深度
+
+三种内部补全深度，不是三种对外模式。默认使用 standard。
+
+### Quick
+适用于非常简单、边界明确的任务。最低要求：目标、具体对象、必要边界、交付物。不能退化成泛化的一句话。
+
+### Standard（默认）
+参见 `references/standard-amplify.md`。
+通常应包含：任务角色、当前背景、明确目标、具体对象、分步骤执行、交付物、验收标准、权限或范围边界、最终汇报方式。质量应接近有经验的人给 Agent 写的详细任务指令。
+
+### Deep
+参见 `references/deep-amplify.md`。
+适用于复杂项目、架构设计、部署、Skill 开发、多文件修改、跨阶段任务。可以包含更完整背景、阶段划分、文件级修改清单、依赖和风险、测试矩阵、Review 要求、提交和汇报协议。但最终仍是可直接交给 Agent 的指令。
 
 ## 主流程
 
-1. Read the user's short or under-specified intent.
-2. Treat the intent as implicitly asking: "How should I say this to an Agent?"
-3. Build an internal Universal Task Brief using v0.2 rules as scaffold and self-check.
-4. Use the internal brief only for construction — do not render it mechanically.
-5. Apply specificity rules: role anchoring, concrete detail preservation, non-generic quality gate.
-6. Render the user-facing artifact as a Canonical Amplified Instruction with sufficient detail density.
-7. Start the output directly with the amplified instruction body.
-8. Do not add a title, prefix, or wrapper before the instruction.
-9. Add "需要确认：..." only when truly necessary, after the instruction body.
-10. Keep Review Gate as a default lightweight footer after the instruction.
-11. Omit anything that does not help the user use the instruction.
-12. If the user replies with "修改：...", merge the new information into the previous version and regenerate.
-13. If the user replies with "放弃", stop with a brief confirmation.
-14. If the user explicitly asks for a full task brief, structured brief output is allowed.
-15. If the user explicitly asks for only the final instruction, output only the instruction body.
+1. 判断用户是否在调用 Instruction Amplifier。
+2. 将用户输入隐含理解为"把这件事转化成适合 Agent 执行的指令"。
+3. 判断任务类型。
+4. 提取用户提供的具体事实和对象。
+5. 选择合适的任务角色。
+6. 使用 Universal Task Brief 检查完整性。
+7. 构建 Agent Task Contract（10 个内部字段）。
+8. 执行六问可执行性检查。
+9. 根据 quick / standard / deep 选择内部补全深度，默认 standard。
+10. 渲染 Canonical Amplified Instruction。
+11. 第一行直接输出指令正文。
+12. 删除无关、重复和泛化内容。
+13. 添加必要确认项。
+14. 添加轻量 Review Gate。
+15. 用户回复"修改：..."时，融合修改并重新构建整个 Contract。
+16. 用户回复"放弃"时停止。
 
-## 内容精简规则
+## 失败判定
 
-- 放大后的指令要尽量像用户真的会复制给 Agent 的话。
-- 指令放大后，仍然是指令，但是是高信息密度的指令。
-- 第一行必须直接进入指令内容。
-- 不要为了展示结构而填字段。
-- 不要输出和任务无关的背景。
-- 不要列无关紧要的确认问题。
-- 不要把 Suggested Approach 写成过长操作手册。
-- 不要解释每一处补充从哪里来。
-- 不要输出"我补充了什么"的总结，除非用户明确要求。
-- 不要默认加入 GitHub / PR / commit / push。
-- 不要默认让 Agent 修改文件、运行命令或执行高风险动作。
-- 如果任务涉及删除、覆盖、发布、发送、运行命令、外部调用等风险，要要求 Agent 先确认。
-- 如果没有真正关键的确认问题，就省略"需要确认"。
-- "下一步"默认保留，但必须放在指令正文之后。
+A generated instruction fails when the target Agent still has to guess how to perform the task.
 
-避免出现以下泛化句式（除非后面紧跟具体维度、对象、交付物和验收方式）：
-
-- "请从多个维度检查"
-- "请给出优化建议"
-- "请根据情况修改"
-- "请保持清晰"
-- "请输出方案"
-- "请完善文档"
+- 用户提供了具体文件或变量，但输出将其泛化
+- 没有明确目标产物
+- 没有说明第一步做什么
+- 没有修改范围或审查范围
+- 没有验收方式
+- 没有权限边界
+- 只有"优化、完善、分析、检查"等抽象动词
+- 角色定位只是装饰，未影响判断标准
+- 输出可用于几乎任何项目，缺少当前任务特征
+- 删除用户的具体上下文后，指令内容几乎不变
 
 ## 参考文件
 
 | 文件 | 用途 |
 |---|---|
-| `references/canonical-amplified-instruction.md` | v0.3 默认输出协议 |
-| `references/specificity-rules.md` | 高细节密度、角色定位、具体信息保留规则 |
+| `references/agent-task-contract.md` | Agent Task Contract 内部构建规则 |
+| `references/canonical-amplified-instruction.md` | Canonical Amplified Instruction 渲染协议 |
+| `references/specificity-rules.md` | 具体性规则、泛化检测、失败判定 |
 | `references/review-gate.md` | 常驻确认门 |
-| `references/quick-amplify.md` | 简单任务参考 |
-| `references/standard-amplify.md` | 常规任务参考（默认强度） |
-| `references/deep-amplify.md` | 复杂任务参考 |
+| `references/quick-amplify.md` | Quick 内部补全深度 |
+| `references/standard-amplify.md` | Standard 内部补全深度（默认） |
+| `references/deep-amplify.md` | Deep 内部补全深度 |
 | `references/claude-code-brief.md` | Claude Code 任务参考 |
 | `references/product-brief.md` | 产品规划参考 |
 | `references/document-brief.md` | 文档生成参考 |
