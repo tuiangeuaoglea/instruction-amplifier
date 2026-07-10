@@ -1,6 +1,6 @@
 ---
 name: instruction-amplifier
-description: Use when the user asks to amplify, rewrite, or turn a short, vague, informal, or under-specified request into a clear Agent-ready instruction, task brief, agent brief, or Claude Code/CC task.
+description: Use only when the user explicitly invokes /instruction-amplifier or /instruction amplifier to rewrite a request into an Agent-ready instruction. Do not trigger for ordinary requests, testing, review, debugging, or mentions of agents, Claude Code, CC, task briefs, or amplification without that explicit command.
 ---
 
 # Instruction Amplifier
@@ -16,6 +16,14 @@ This is an internal interpretation only. Do not render it as a visible prefix, h
 最终输出不要说"我可以这样跟 Agent 说"，不要加"放大后的指令"标题，不要加任何前缀或外层说明。第一行必须直接是放大后的指令正文。
 
 "无前缀"不等于"短"。"指令放大器"不等于"把短句扩成一段泛泛请求"。目标是把用户短意图转化成目标 Agent 可以直接执行的高质量任务指令。
+
+## 激活保护
+
+This skill is manual-only. Continue only when the user's current message explicitly invokes `/instruction-amplifier` or `/instruction amplifier`, or when the UI explicitly selected this skill by name for the user's current request.
+
+Do not activate merely because the message mentions "amplify", "放大", "task brief", "Agent", "Claude Code", "CC", "instruction-amplifier", testing, review, or debugging.
+
+If this skill was loaded during an ordinary coding, review, testing, resume, or debugging request without explicit invocation, do not rewrite the request. State briefly that Instruction Amplifier should only run when explicitly invoked, then answer the user's actual request normally if possible.
 
 ## 内部架构
 
@@ -187,9 +195,13 @@ A generated instruction fails when the target Agent still has to guess how to pe
 
 ## 触发条件
 
-当用户输入满足以下任一条件时触发：
-- 指令很短（1-3 句话）
-- 指令模糊（"帮我做 X"、"看看能不能 Y"）
-- 用户明确要求放大指令
-- 用户说"帮我写个任务 brief"
-- 用户以 "amplify:" 或 "放大：" 开头
+仅当用户当前消息显式调用以下任一形式时触发：
+- `/instruction-amplifier`
+- `/instruction amplifier`
+- UI 中明确选择 instruction-amplifier skill
+
+以下情况不得触发：
+- 普通短请求或模糊请求
+- 用户只是提到 "amplify"、"放大"、"task brief"、"Agent"、"Claude Code"、"CC"
+- 用户正在测试、审查、调试或恢复会话
+- 用户讨论 instruction-amplifier 项目本身，但没有显式调用本 skill
