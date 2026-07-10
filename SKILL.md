@@ -187,6 +187,14 @@ v0.2 的 11 字段仍用于防止遗漏目标、范围、边界、交付物、�
 8. 建立内部 Evidence Map：区分用户事实、仓库事实、推断和未知。
 9. 选择合适的任务角色。
 10. 使用 Universal Task Brief 检查完整性。
+10a. **Standard/Deep 补充检查**（Quick 跳过）：
+     - **反面约束**：是否列出了禁止使用的具体 API/命令/方法名？每个是否附带理由（因为…/以兼容…）？是否覆盖了"必错的捷径"（如 wc -l）和"碰巧对的捷径"（如 sum(1 for line)）两种？
+     - **边界情况枚举**：是否覆盖了四大类（输入源异常、数据边界、格式特殊字符、运行时异常）且每类至少 2 个？每个是否对应了明确处理行为（报错退出/跳过告警/特殊处理）？
+     - **输出格式与错误处理**：输出是精确可复制的模板还是描述？参数依赖的语义是否每种组合单独澄清？错误处理是否三维独立（通道 stderr/stdout、状态码、详细度）各指定？
+     - **前置检查**：（涉及项目文件时）是否有前置检查分支？分支是否覆盖 Agent 可能遇到的主要情况？
+     - **测试场景**：是否有测试场景列表？关键场景是否用否定式证明（"证明 A 不是 B"）？
+     - **汇报要求**：最后一条是否是反向验收（"是否存在尚未处理的 X"）？
+     - **禁止尾随动作**：是否精确到命令名（git commit / git push / PR / merge）而非"不要做多余操作"？
 11. 构建 Agent Task Contract（10 字段 + Context Evidence + Per-Target Operational Expansion + Operational Decomposition）。Deep 额外执行 Change Surface Map、跨文件一致性检查和行为级 Test Contract。
 12. 执行六问可执行性检查。Deep 额外执行 Rubric 自评（仅初筛，18+ 需独立审查）。
 13. 渲染 Canonical Amplified Instruction，有机融合事实和规划，应用 Evidence-to-Action Compression。
