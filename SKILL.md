@@ -1,9 +1,9 @@
 ---
 name: instruction-amplifier
-description: Use when the user gives a short, vague, informal, or under-specified request and needs it rewritten into a clear, actionable instruction they can hand directly to an Agent.
+description: Use when the user asks to amplify, rewrite, or turn a short, vague, informal, or under-specified request into a clear Agent-ready instruction, task brief, agent brief, or Claude Code/CC task.
 ---
 
-# Instruction Amplifier — v0.4
+# Instruction Amplifier
 
 ## 核心语义
 
@@ -118,7 +118,18 @@ v0.2 的 11 字段仍用于防止遗漏目标、范围、边界、交付物、�
 - 适用于复杂项目、架构设计、部署、Skill 开发、多文件修改、跨阶段任务。
 - 最终仍是可直接交给 Agent 的指令。
 
-不要让所有请求都经过完整的 18 步重流程。Quick 跳过 Evidence Map 和 Rubric；Standard 不输出完整仓库诊断；Deep 才启用全流程。
+不要让所有请求都经过完整的重流程。Quick 跳过 Evidence Map 和 Rubric；Standard 不输出完整仓库诊断；Deep 才启用全流程。
+
+## 深度选择与路由
+
+默认使用 Standard。
+
+- 用户明确说"给 CC""给 Claude Code""像给 Claude Code 写任务一样具体" → 读取 `references/claude-code-brief.md`，适配 CC 工作方式，但仍保持 agent-agnostic 角色定位。
+- 多文件 Skill 开发、架构调整、或包含测试与审查闭环的任务 → 优先使用 Deep。
+- 普通项目修改 → 默认 Standard。
+- Quick 只处理真正简单、单对象、边界明确的请求。
+
+详细输出不是失败；无关内容才是失败。复杂任务不能为了降低 token 数退化成泛化任务摘要。
 
 ## 主流程
 

@@ -2,27 +2,30 @@
 
 ## 定位
 
-Standard 是默认内部补全深度，不是对外模式。质量应接近有经验的人给 Agent 写的详细任务指令。
+Standard 是默认内部补全深度，不是对外模式。质量应接近有经验的人给 Agent 写的详细任务指令。涉及当前项目、多个文件或明确工程对象时，不能只是简短摘要。
 
 ## 通常应包含
 
 - 合适的任务角色
 - 当前背景或问题
 - 明确目标
-- 具体对象（文件、路径、变量等）
-- 分步骤执行要求
+- 具体对象（文件、路径、变量等，从 Context Grounding 获取）
+- 按执行顺序组织的步骤（先做什么—随后同步什么—最后验证什么）
+- 自然表达 MUST_CHANGE / INSPECT_AND_DECIDE / NO_CHANGE（不显示标签）
 - 交付物
 - 验收标准
 - 权限或范围边界
 - 最终汇报方式
 
+单一简单对象仍可保持紧凑，不强制展开成长文。
+
 ## 内部构建
 
-Standard 必须先执行 Context Grounding（当任务涉及当前项目时）：读取用户点名的文件、直接关联文件、当前规则入口、必要的项目说明。使用 Agent Task Contract 的 10 个字段构建，补充 Context Evidence 和 Change Surface Map。用六问可执行性检查验证。最终渲染为自然语言指令。
+Standard 必须先执行最小 Context Grounding（当任务涉及当前项目时）：读取用户点名的文件、直接关联文件、当前规则入口。对关键对象使用轻量 Per-Target Operational Expansion（含 Decision Status）。用六问可执行性检查验证。最终渲染为自然语言指令，应用 Evidence-to-Action Compression。
 
 ## 输出形态
 
-遵循 Canonical Amplified Instruction 协议：第一行直接是指令正文，无标题前缀，指令内部可使用自然段、编号步骤、列表，末尾常驻 Review Gate。指令应有机融合从仓库获得的文件事实、职责和已观察问题。
+遵循 Canonical Amplified Instruction 协议：第一行直接是指令正文，无标题前缀，指令内部可使用自然段、编号步骤、列表、`##` 分节，末尾常驻 Review Gate。不输出 Evidence Map 或完整仓库诊断。
 
 ## 示例
 

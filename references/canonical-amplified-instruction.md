@@ -41,34 +41,56 @@ Canonical Amplified Instruction must be direct, structured, and executable.
 
 ### Evidence-to-Action Compression（证据到行动压缩）
 
-Evidence is for reasoning. Action-relevant conclusions are for rendering.
+Compress evidence provenance, not operational detail.
 
-最终指令只保留会改变以下内容的事实：
-- 目标
-- 修改对象
-- 执行顺序
-- 修改边界
-- 文件间同步关系
-- 验证方式
-- 最终交付物
-
-不要在最终输出中完整罗列：
+应压缩（不进入最终输出）：
 - 读过哪些文件
-- 每个文件的全部当前职责
-- 所有内部推断过程
-- Evidence Map
-- Change Surface Map 表格
-- Rubric 计算过程
+- Evidence Map 四分类
+- 完整文件职责分析
+- 内部评分过程
+- 与行动无关的推断
 
-允许简洁说明当前问题，但应压缩成行动依据，例如：
+必须保留（进入最终输出）：
+- 当前问题为何需要解决
+- 精确目标
+- 文件、章节、函数或规则名称
+- 文件之间的联动关系
+- 具体修改动作
+- 条件判断
+- 正确与错误示例
+- 验收标准
+- 行为测试
+- 权限边界
+- 最终汇报格式
 
-不要输出：
-> 已读取并确认以下事实：SKILL.md 当前 v0.4，三层架构……agent-task-contract.md 10 字段定义完整……
+### 复杂任务的专家委托输出
 
-应压缩为：
-> 当前已具备 Context Grounding 和 Agent Task Contract，但仓库事实仍被大量直接展示，尚未稳定转化为自然的文件级执行指令。
+复杂工程任务（Deep 路径，或 Standard 下涉及多文件/多规则的任务）的最终指令通常应自然覆盖：
 
-### 禁止机械展示 Change Surface Map
+1. 当前状态与问题
+2. 本轮目标
+3. 需要修改或检查的具体对象
+4. 按执行顺序组织的修改要求
+5. 关键设计原则、条件分支或正反例
+6. 明确边界和禁止事项
+7. 行为测试与验收标准
+8. 审查和最终汇报要求
+
+审查方式在指令中应写成"独立 Agent 审查或 fresh isolated context review"；只有用户明确要求时才写具体的 `/codex:review` 或 `/codex:adversarial-review` 命令。不要把特定产品的审查命令写成默认。
+
+这些不是必须机械显示的固定八字段，但不能因为避免模板化而被省略。
+
+明确禁止以下退化形式：
+- 只输出一两段概括
+- 只说"检查并优化相关文件"
+- 只列文件名，不说明具体动作
+- 只有原则，没有修改位置和执行顺序
+- 只有验收标准，没有实施要求
+- 为了 Evidence Compression 删除必要的背景、示例或测试细节
+
+允许使用 `##` 分节、编号步骤、项目符号、代码块和正反例。"无前缀"是指不要加"我可以这样说"，不是禁止任务正文使用结构化标题。详细输出不是失败；无关内容才是失败。复杂任务不能为了降低 token 数退化成泛化任务摘要。
+
+### 禁止机械展示 Change Surface Map 与 Decision Status 标签
 
 最终指令禁止按以下格式逐文件罗列：
 > 文件：SKILL.md
@@ -77,7 +99,17 @@ Evidence is for reasoning. Action-relevant conclusions are for rendering.
 > 本轮改动：……
 > 验证方式：……
 
-复杂工程任务允许按文件展开，但必须写成执行顺序而非表格导出：
+禁止在最终指令中显示 Decision Status 标签：
+> references/xxx.md — MUST_CHANGE
+> references/yyy.md — INSPECT_AND_DECIDE
+> references/zzz.md — NO_CHANGE
+
+这些标签只能用于内部判断。最终必须自然渲染为：
+- "请修改……"
+- "检查……只有发现冲突时才调整"
+- "……本轮保持不变"
+
+复杂工程任务允许按文件展开，但必须写成执行顺序而非表格导出或状态标签列表：
 
 ✅ 正确的执行顺序写法：
 > 1. 先调整 SKILL.md 的主流程，在步骤 5 后插入 Context Grounding……
