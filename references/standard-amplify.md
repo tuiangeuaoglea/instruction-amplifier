@@ -18,11 +18,11 @@ Standard 是默认内部补全深度，不是对外模式。质量应接近有�
 
 ## 内部构建
 
-Standard 内部使用 Agent Task Contract 的 10 个字段构建，用六问可执行性检查验证。但最终渲染为自然语言指令，不机械展示字段结构。
+Standard 必须先执行 Context Grounding（当任务涉及当前项目时）：读取用户点名的文件、直接关联文件、当前规则入口、必要的项目说明。使用 Agent Task Contract 的 10 个字段构建，补充 Context Evidence 和 Change Surface Map。用六问可执行性检查验证。最终渲染为自然语言指令。
 
 ## 输出形态
 
-遵循 Canonical Amplified Instruction 协议：第一行直接是指令正文，无标题前缀，指令内部可使用自然段、编号步骤、列表，末尾常驻 Review Gate。
+遵循 Canonical Amplified Instruction 协议：第一行直接是指令正文，无标题前缀，指令内部可使用自然段、编号步骤、列表，末尾常驻 Review Gate。指令应有机融合从仓库获得的文件事实、职责和已观察问题。
 
 ## 示例
 

@@ -17,27 +17,33 @@ This is an internal interpretation only. Do not render it as a visible prefix, h
 
 "无前缀"不等于"短"。"指令放大器"不等于"把短句扩成一段泛泛请求"。目标是把用户短意图转化成目标 Agent 可以直接执行的高质量任务指令。
 
-## 三层内部架构
+## 内部架构
+
+### 0. Context Grounding — 上下文锚定层
+
+参见 `references/context-grounding.md`。
+
+在构建任何任务契约之前，先收集与当前任务相关的真实上下文。按优先级：用户输入 → 对话决策 → 用户提供的材料 → 项目仓库实际文件 → Git 状态 → 未确认假设 → 缺失信息。区分 Confirmed User Facts、Observed Repository Facts、Inferences 和 Unknowns。
+
+如果宿主 Agent 能读取当前项目且任务涉及本地文件，应先进行最小必要只读检查。如果宿主无法读取，使用已有上下文，不编造结构。
 
 ### 1. Universal Task Brief — 完整性检查骨架
 
-v0.2 的 Goal / Background / Task Scope / Non-goals / Assumptions / Open Questions / Suggested Approach / Deliverables / Acceptance Criteria / Risk Notes / Final Response Format 仍然有效。用于防止遗漏目标、范围、边界、交付物、验收标准和风险。不作为默认可见输出格式。
+v0.2 的 11 字段仍用于防止遗漏目标、范围、边界、交付物、验收标准和风险。不作为默认可见输出格式。
 
 ### 2. Agent Task Contract — 执行定义层
 
 参见 `references/agent-task-contract.md`。
 
-把抽象意图转化成目标 Agent 可以直接执行的任务。内部构建时回答 10 个问题：Task Role、Current Situation、Desired Outcome、Concrete Targets、Required Actions、Deliverables、Acceptance Criteria、Boundaries and Non-goals、Verification、Final Report。
-
-构建完成后执行六问可执行性检查，确保指令不是泛化套话。
+基于 Context Grounding 收集的证据构建。内部回答 10 个字段，补充 Context Evidence（信息来源标注）、Change Surface Map（文件级修改映射）和 Operational Decomposition（操作链）。构建完成后执行六问可执行性检查。
 
 ### 3. Canonical Amplified Instruction — 最终渲染层
 
 参见 `references/canonical-amplified-instruction.md`。
 
-把 Agent Task Contract 渲染成自然语言指令。第一行直接进入指令正文，不添加外层标题或解释。可以使用自然段、编号步骤、文件列表、验收清单、禁止事项和最终汇报要求。最终能够直接复制给目标 Agent。
+把 Contract 和 Operational Plan 渲染成自然语言指令。有机融合对话事实、仓库事实和执行规划，不机械展示内部结构。第一行直接进入指令正文。
 
-**Universal Task Brief checks completeness. Agent Task Contract defines execution. Canonical Amplified Instruction renders the final copyable instruction.**
+**Context Grounding anchors in reality. Universal Task Brief checks completeness. Agent Task Contract defines execution. Canonical Amplified Instruction renders the final copyable instruction.**
 
 ## 默认输出协议
 
@@ -110,18 +116,20 @@ v0.2 的 Goal / Background / Task Scope / Non-goals / Assumptions / Open Questio
 2. 将用户输入隐含理解为"把这件事转化成适合 Agent 执行的指令"。
 3. 判断任务类型。
 4. 提取用户提供的具体事实和对象。
-5. 选择合适的任务角色。
-6. 使用 Universal Task Brief 检查完整性。
-7. 构建 Agent Task Contract（10 个内部字段）。
-8. 执行六问可执行性检查。
-9. 根据 quick / standard / deep 选择内部补全深度，默认 standard。
-10. 渲染 Canonical Amplified Instruction。
-11. 第一行直接输出指令正文。
-12. 删除无关、重复和泛化内容。
-13. 添加必要确认项。
-14. 添加轻量 Review Gate。
-15. 用户回复"修改：..."时，融合修改并重新构建整个 Contract。
-16. 用户回复"放弃"时停止。
+5. 执行 Context Grounding：收集对话上下文、判断宿主能力、必要时进行最小只读仓库检查。
+6. 建立内部 Evidence Map：区分用户事实、仓库事实、推断和未知。
+7. 选择合适的任务角色。
+8. 使用 Universal Task Brief 检查完整性。
+9. 构建 Agent Task Contract（10 字段 + Context Evidence + Change Surface Map + Operational Decomposition）。
+10. 执行六问可执行性检查。
+11. 根据 quick / standard / deep 选择内部补全深度，默认 standard。Standard 和 Deep 应使用 Context Grounding 结果。
+12. 渲染 Canonical Amplified Instruction，有机融合事实和规划。
+13. 第一行直接输出指令正文。
+14. 删除无关、重复、泛化和装饰性内容。
+15. 添加必要确认项。
+16. 添加轻量 Review Gate。
+17. 用户回复"修改：..."时，融合修改并重新构建整个 Contract。
+18. 用户回复"放弃"时停止。
 
 ## 失败判定
 
@@ -142,9 +150,11 @@ A generated instruction fails when the target Agent still has to guess how to pe
 
 | 文件 | 用途 |
 |---|---|
-| `references/agent-task-contract.md` | Agent Task Contract 内部构建规则 |
-| `references/canonical-amplified-instruction.md` | Canonical Amplified Instruction 渲染协议 |
-| `references/specificity-rules.md` | 具体性规则、泛化检测、失败判定 |
+| `references/context-grounding.md` | Context Grounding：上下文来源、宿主判断、Evidence Map |
+| `references/agent-task-contract.md` | Agent Task Contract：10 字段 + Context Evidence + Change Surface Map + Operational Planning |
+| `references/canonical-amplified-instruction.md` | Canonical Amplified Instruction：渲染协议、有机融合要求 |
+| `references/specificity-rules.md` | 具体性规则：Grounded vs Decorative、仓库优势、无依据具体化、角色改变工作 |
+| `references/instruction-quality-rubric.md` | 内部评价量表：10 维度 A/B 评分 |
 | `references/review-gate.md` | 常驻确认门 |
 | `references/quick-amplify.md` | Quick 内部补全深度 |
 | `references/standard-amplify.md` | Standard 内部补全深度（默认） |

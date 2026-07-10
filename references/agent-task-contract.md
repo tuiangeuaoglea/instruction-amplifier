@@ -4,6 +4,8 @@
 
 Agent Task Contract 是 Instruction Amplifier 的内部构建层。它把抽象意图转化成目标 Agent 可以直接执行的任务。
 
+构建 Contract 之前必须先完成 Context Grounding（参见 `references/context-grounding.md`），收集用户事实、仓库事实、推断和未知信息。Contract 必须建立在这些证据之上，不能从短句直接推导。
+
 Universal Task Brief checks completeness.
 Agent Task Contract defines execution.
 Canonical Amplified Instruction renders the final copyable instruction.
@@ -184,6 +186,78 @@ Canonical Amplified Instruction renders the final copyable instruction.
 根据任务选择：修改了哪些文件、每个文件改了什么、运行了哪些检查、测试结果、未解决问题、风险、commit hash、git status、是否等待用户确认下一步。
 
 最终汇报格式是执行闭环的一部分，不应被默认省略。
+
+---
+
+## Context Evidence（上下文证据）
+
+Agent Task Contract 必须基于事实构建，不得通过套用常见项目结构来制造具体感。
+
+Contract 中每个字段应标注信息来源：
+- **用户确认**：来自用户输入或对话决策
+- **仓库观察**：来自实际读取的项目文件
+- **推断**：来自事实的合理推导，需在指令中标注为"建议确认"或"根据……推断"
+- **未知**：仍未确定且影响结果，进入"需要确认"或要求 Agent 先定位
+
+规则：
+- 用户未确认数据存储方式 → 不能写"所有数据必须本地存储"
+- 用户未规定时间目标 → 不能将"一小时完成"写成验收标准
+- 用户未要求外部搜索 → 不能默认要求搜索 3—5 个外部项目
+- 来自文件的事实必须真实读取，不能根据任务描述臆测
+
+---
+
+## Change Surface Map（变更面映射）
+
+涉及当前项目修改时，在内部建立文件级修改映射：
+
+| Target | Current Responsibility | Observed Issue | Intended Change | Verification |
+|---|---|---|---|---|
+
+- Target：实际文件、目录、函数、变量或配置
+- Current Responsibility：它在项目中的当前职责（从实际内容读取）
+- Observed Issue：从实际内容中观察到的问题
+- Intended Change：本轮需要做什么修改
+- Verification：如何证明修改生效
+
+这个表仅用于内部构建，不要求机械显示。最终指令应自然体现这些信息。例如不能只写"修改 SKILL.md 和相关 reference"，而应说明 SKILL.md 当前缺少什么、需要插入到哪里、与哪些规则需要同步。
+
+---
+
+## Operational Decomposition（操作分解）
+
+执行步骤不能只描述抽象动作，还要说明操作链：
+
+读取 → 诊断 → 设计 → 修改 → 一致性检查 → 行为测试 → Review → 汇报
+
+而非：分析 → 优化 → 测试
+
+每步需明确：
+- 先看什么（具体文件或数据）
+- 根据什么判断（标准或阈值）
+- 修改哪个位置（文件、章节、规则条目）
+- 修改后影响什么（哪些规则或文件需要同步）
+- 用什么测试确认（具体输入和期望输出）
+- 最后汇报什么（证据和结论）
+
+---
+
+## Operational Planning（操作规划）
+
+对于项目修改类任务，内部至少检查：
+
+1. 当前相关文件有哪些？（从 Context Grounding 获取）
+2. 每个文件现在承担什么职责？（从实际内容读取）
+3. 当前问题具体出现在哪条规则、哪个章节或哪个交互流程？
+4. 本轮需要新增、删除还是调整什么？
+5. 文件之间需要同步哪些定义？
+6. 是否存在旧规则遗留或冲突？
+7. 修改后用哪些输入测试？
+8. 哪些测试验证格式，哪些测试验证内容质量？
+9. 是否需要与修改前输出进行对比？
+10. 最后需要向用户汇报什么证据？
+
+不要求知道具体行号。但如果宿主能读取文件，应尽量根据真实标题、章节和规则名称描述修改位置。
 
 ---
 
