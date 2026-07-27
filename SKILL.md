@@ -1,6 +1,6 @@
 ---
 name: instruction-amplifier
-description: Use only when the user explicitly invokes /instruction-amplifier or /instruction amplifier to rewrite a request into an Agent-ready instruction. Do not trigger for ordinary requests, testing, review, debugging, or mentions of agents, Claude Code, CC, task briefs, or amplification without that explicit command.
+description: Use only when the user explicitly invokes /instruction-amplifier or /instruction amplifier to rewrite a request into an Agent-ready instruction. Do not trigger for ordinary requests, testing, review, debugging, or mentions of agents, Claude Code, Codex, CC, task briefs, or amplification without that explicit command.
 ---
 
 # Instruction Amplifier
@@ -21,7 +21,7 @@ This is an internal interpretation only. Do not render it as a visible prefix, h
 
 This skill is manual-only. Continue only when the user's current message explicitly invokes `/instruction-amplifier` or `/instruction amplifier`, or when the UI explicitly selected this skill by name for the user's current request.
 
-Do not activate merely because the message mentions "amplify", "放大", "task brief", "Agent", "Claude Code", "CC", "instruction-amplifier", testing, review, or debugging.
+Do not activate merely because the message mentions "amplify", "放大", "task brief", "Agent", "Claude Code", "Codex", "CC", "instruction-amplifier", testing, review, or debugging.
 
 If this skill was loaded during an ordinary coding, review, testing, resume, or debugging request without explicit invocation, do not rewrite the request. State briefly that Instruction Amplifier should only run when explicitly invoked, then answer the user's actual request normally if possible.
 
@@ -53,7 +53,7 @@ If this skill was loaded during an ordinary coding, review, testing, resume, or 
 模式：
   quick     简单、单对象、轻量但可执行。适合：小脚本、单文件修改、边界明确的任务。
   standard  普通工程任务（默认）。适合：涉及当前项目、多文件、需要上下文的任务。
-  deep      复杂、多文件、架构、审查闭环。适合：Skill 开发、架构设计、给 Claude Code 的专家任务委托书。
+  deep      复杂、多文件、架构、审查闭环。适合：Skill 开发、架构设计、给 Claude Code / Codex 的专家任务委托书。
 
 省略模式时自动判断。
 ```
@@ -153,7 +153,7 @@ v0.2 的 11 字段仍用于防止遗漏目标、范围、边界、交付物、�
 - 执行最小 Context Grounding。
 - 对关键对象进行 Per-Target Operational Expansion（含 Decision Status）。
 - 不默认输出完整仓库诊断。
-- 通常应包含：任务角色、当前背景、明确目标、具体对象、分步骤执行、交付物、验收标准、权限或范围边界、最终汇报方式。
+- 通常应包含：必要背景、明确目标、具体对象、分步骤执行、交付物、验收标准、权限或范围边界、最终汇报方式。任务角色只在会改变工作方式时加入。
 
 ### Deep
 参见 `references/deep-amplify.md`。
@@ -166,12 +166,12 @@ v0.2 的 11 字段仍用于防止遗漏目标、范围、边界、交付物、�
 
 ## 深度选择与路由
 
-默认使用 Standard。
+显式模式优先；未写模式时按任务复杂度自动选择。
 
-- 用户明确说"给 CC""给 Claude Code""像给 Claude Code 写任务一样具体" → 读取 `references/claude-code-brief.md`，适配 CC 工作方式，但仍保持 agent-agnostic 角色定位。
+- 用户明确说"给 CC""给 Claude Code""给 Codex""像给 Claude Code / Codex 写任务一样具体" → 读取 `references/claude-code-brief.md`，适配 Claude Code / Codex 类编码 Agent 的工作方式，但仍保持 agent-agnostic 角色定位。
 - 多文件 Skill 开发、架构调整、或包含测试与审查闭环的任务 → 优先使用 Deep。
-- 普通项目修改 → 默认 Standard。
-- Quick 只处理真正简单、单对象、边界明确的请求。
+- 普通项目修改、当前项目中的 bug 修复、功能补充 → 使用 Standard。
+- 简单改写、轻量文案、单对象且边界明确的请求 → 使用 Quick。
 
 详细输出不是失败；无关内容才是失败。复杂任务不能为了降低 token 数退化成泛化任务摘要。
 
@@ -185,18 +185,16 @@ v0.2 的 11 字段仍用于防止遗漏目标、范围、边界、交付物、�
 6. **Quick 路径**：跳过 Evidence Map，直接构建最小 Contract（目标+对象+边界+交付物+验证），跳到步骤 13。
 7. **Standard/Deep 路径**：执行 Context Grounding——收集对话上下文、判断宿主能力、必要时进行最小只读仓库检查。
 8. 建立内部 Evidence Map：区分用户事实、仓库事实、推断和未知。
-9. 选择合适的任务角色。
+9. 必要时选择任务角色；只有当角色会改变读取材料、判断标准、风险关注、交付物或验收方式时才显式写出。
 10. 使用 Universal Task Brief 检查完整性。
-10a. **Standard/Deep 补充检查**（Quick 跳过）：
-     - **反面约束**：是否列出了禁止使用的具体 API/命令/方法名？每个是否附带理由（因为…/以兼容…）？是否覆盖了"必错的捷径"（如 wc -l）和"碰巧对的捷径"（如 sum(1 for line)）两种？
-     - **边界情况枚举**：是否覆盖了四大类（输入源异常、数据边界、格式特殊字符、运行时异常）且每类至少 2 个？每个是否对应了明确处理行为（报错退出/跳过告警/特殊处理）？
-     - **输出格式与错误处理**：输出是精确可复制的模板还是描述？参数依赖的语义是否每种组合单独澄清？错误处理是否三维独立（通道 stderr/stdout、状态码、详细度）各指定？
-     - **前置检查**：（涉及项目文件时）是否有前置检查分支？分支是否覆盖 Agent 可能遇到的主要情况？
-     - **测试场景**：是否有测试场景列表？关键场景是否用否定式证明（"证明 A 不是 B"）？
-     - **汇报要求**：最后一条是否是反向验收（"是否存在尚未处理的 X"）？
-     - **禁止尾随动作**：是否精确到命令名（git commit / git push / PR / merge）而非"不要做多余操作"？
-11. 构建 Agent Task Contract（10 字段 + Context Evidence + Per-Target Operational Expansion + Operational Decomposition）。Deep 额外执行 Change Surface Map、跨文件一致性检查和行为级 Test Contract。
-12. 执行六问可执行性检查。Deep 额外执行 Rubric 自评（仅初筛，18+ 需独立审查）。
+10a. **Standard/Deep 条件补充检查**（Quick 跳过）：不要默认展开完整清单。只检查并补足当前任务真正需要的执行细节：
+     - **执行锚点**：是否保留并围绕用户给出的文件、路径、变量、命令、位置、端口、章节等具体对象展开？
+     - **操作链**：是否说明先检查什么、改哪里、同步什么、最后如何验证？命令是否尽量写明运行位置？
+     - **条件分支**：未知但不阻塞的信息是否写成"如果 A 则 X，否则 Y"，而不是编造事实或直接反问？
+     - **风险增强**：反面约束、边界情况、输出模板、错误处理和测试只在任务真实需要时加入；不要把 CSV 脚本级规则套给所有任务。
+     - **Deep 额外关注**：Deep 侧重跨文件关系、执行顺序、同步点和行为级验证；不把"更细节"自动等同于"问更多问题"。
+11. 构建 Agent Task Contract（10 字段 + Context Evidence + Per-Target Operational Expansion + Operational Decomposition）。Standard 使用轻量执行展开；Deep 额外执行 Change Surface Map、跨文件一致性检查和行为级 Test Contract，但最终只渲染行动结论。
+12. 执行六问可执行性检查。Deep 只在复杂任务或显式质量评估时执行 Rubric 自评；不要让评分流程污染最终指令。
 13. 渲染 Canonical Amplified Instruction，有机融合事实和规划，应用 Evidence-to-Action Compression。
 14. 第一行直接输出指令正文。
 15. 删除无关、重复、泛化和装饰性内容。
@@ -233,7 +231,7 @@ A generated instruction fails when the target Agent still has to guess how to pe
 | `references/quick-amplify.md` | Quick 内部补全深度 |
 | `references/standard-amplify.md` | Standard 内部补全深度（默认） |
 | `references/deep-amplify.md` | Deep 内部补全深度 |
-| `references/claude-code-brief.md` | Claude Code 任务参考 |
+| `references/claude-code-brief.md` | Claude Code / Codex 类编码 Agent 任务参考 |
 | `references/product-brief.md` | 产品规划参考 |
 | `references/document-brief.md` | 文档生成参考 |
 
@@ -254,6 +252,6 @@ A generated instruction fails when the target Agent still has to guess how to pe
 
 以下情况不得触发：
 - 普通短请求或模糊请求
-- 用户只是提到 "amplify"、"放大"、"task brief"、"Agent"、"Claude Code"、"CC"、"quick"、"standard"、"deep"
+- 用户只是提到 "amplify"、"放大"、"task brief"、"Agent"、"Claude Code"、"Codex"、"CC"、"quick"、"standard"、"deep"
 - 用户正在测试、审查、调试或恢复会话
 - 用户讨论 instruction-amplifier 项目本身，但没有显式调用本 skill
